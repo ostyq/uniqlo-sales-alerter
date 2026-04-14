@@ -16,6 +16,7 @@ def _build_report(deals: list[SaleItem], generated_at: datetime) -> str:
     """Build a self-contained HTML page styled in Uniqlo corporate identity."""
     cards: list[str] = []
     for i, deal in enumerate(deals, 1):
+        gender_key = (deal.gender or "").strip().lower() or "unknown"
         watched = (
             '<span class="badge-watched">WATCHED</span>'
             if deal.is_watched else ""
@@ -44,7 +45,7 @@ def _build_report(deals: list[SaleItem], generated_at: datetime) -> str:
             )
 
         cards.append(f"""
-        <div class="card">
+        <div class="card" data-gender="{gender_key}">
             <div class="card-img">{img}</div>
             <div class="card-body">
                 <div class="card-title">
@@ -116,6 +117,34 @@ def _build_report(deals: list[SaleItem], generated_at: datetime) -> str:
     font-size: .85rem; color: var(--muted);
   }}
   .stats strong {{ color: var(--text); }}
+  .filters {{
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 24px 2px;
+    max-width: 1240px;
+    margin: 0 auto;
+  }}
+  .filter-chip {{
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: .8rem;
+    cursor: pointer;
+    transition: border-color .12s, color .12s, background .12s;
+  }}
+  .filter-chip:hover {{
+    border-color: var(--uq-red);
+    color: var(--uq-red);
+  }}
+  .filter-chip.is-active {{
+    background: var(--uq-red);
+    border-color: var(--uq-red);
+    color: #fff;
+  }}
 
   /* ── Card grid ──────────────────────────────────── */
   .grid {{
@@ -213,14 +242,48 @@ def _build_report(deals: list[SaleItem], generated_at: datetime) -> str:
   <div class="subtitle">Sale Alert &mdash; {len(deals)} deal(s)</div>
 </header>
 <div class="stats">
+  <span><strong id="shown-count">{len(deals)}</strong> shown</span>
   <span><strong>{len(deals)}</strong> matching deals</span>
   <span>Generated <strong>{timestamp}</strong></span>
+</div>
+<div class="filters" id="gender-filters" aria-label="Filter by gender">
+  <button class="filter-chip is-active" type="button" data-filter="all">All</button>
+  <button class="filter-chip" type="button" data-filter="men">Men</button>
+  <button class="filter-chip" type="button" data-filter="women">Women</button>
+  <button class="filter-chip" type="button" data-filter="unisex">Unisex</button>
+  <button class="filter-chip" type="button" data-filter="kids">Kids</button>
+  <button class="filter-chip" type="button" data-filter="baby">Baby</button>
 </div>
 <div class="grid">
 {"".join(cards)}
 </div>
 <footer>Powered by <a href="https://github.com/kequach/uniqlo-sales-alerter"
   style="text-decoration:none;color:inherit;"><span>UNIQLO</span> Sales Alerter</a></footer>
+<script>
+  (function () {{
+    const chips = Array.from(document.querySelectorAll("[data-filter]"));
+    const cards = Array.from(document.querySelectorAll(".card[data-gender]"));
+    const shownCount = document.getElementById("shown-count");
+
+    function setFilter(filter) {{
+      let shown = 0;
+      for (const card of cards) {{
+        const match = filter === "all" || card.dataset.gender === filter;
+        card.style.display = match ? "" : "none";
+        if (match) shown += 1;
+      }}
+      shownCount.textContent = String(shown);
+      for (const chip of chips) {{
+        chip.classList.toggle("is-active", chip.dataset.filter === filter);
+      }}
+    }}
+
+    for (const chip of chips) {{
+      chip.addEventListener("click", () => setFilter(chip.dataset.filter));
+    }}
+    setFilter("all");
+  }})();
+</script>
 </body>
 </html>"""
 
