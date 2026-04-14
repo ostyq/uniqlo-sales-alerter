@@ -8,10 +8,10 @@ uniqlo:
   #   Limited countries show sale-flagged items but don't expose the
   #   original price, so discount percentages are unavailable and
   #   min_sale_percentage is ignored.
-  country: "de/de"
+  country: "nl/en"
 
   # How often to poll the Uniqlo API (in minutes)
-  check_interval_minutes: 15
+  check_interval_minutes: 30
 
   # Optional: sale category path IDs to fetch from.
   # Some countries (notably Singapore) organise their sale items into

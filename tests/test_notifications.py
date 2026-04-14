@@ -444,6 +444,13 @@ class TestHtmlReport:
         assert ">M</a>" in html
         assert ">L</a>" in html
 
+    def test_report_contains_gender_filter_controls(self):
+        html = _build_report([_sample_deal(gender="MEN")], self._TS)
+        assert 'id="gender-filters"' in html
+        assert 'id="shown-count"' in html
+        assert 'data-filter="women"' in html
+        assert 'data-gender="men"' in html
+
     def test_report_watched_badge(self):
         html = _build_report([_sample_deal(is_watched=True)], self._TS)
         assert "WATCHED" in html
